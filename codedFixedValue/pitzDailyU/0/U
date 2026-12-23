@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type            codedFixedValue;
+	name		parabolicVelocity;
+        value           uniform (0 0 0);
+	code
+	#{
+		const vectorField& Cf = patch().Cf();
+		vectorField U(Cf.size(), vector::zero);
+		const scalar Umax = 20.0;
+		const scalar H = 2.0;
+		const scalar yc = 1;
+		forAll(U, i)
+		{
+			scalar y = Cf[i].y();
+			scalar ux = Umax*(1- sqr((y-yc)/(H/2)));
+			U[i] = vector(ux, 0 ,0);
+		}
+		operator ==(U);
+	#};
+    }
+
+    outlet
+    {
+        type            zeroGradient;
+    }
+
+    upperWall
+    {
+        type            noSlip;
+    }
+
+    lowerWall
+    {
+        type            noSlip;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //
